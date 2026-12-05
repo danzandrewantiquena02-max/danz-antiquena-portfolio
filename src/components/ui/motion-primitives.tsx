@@ -53,18 +53,18 @@ export function ScrollRevealSection({
     mass: 0.5,
   });
 
-  const y = useTransform(smooth, [0, 1], [36, 0]);
-  const scale = useTransform(smooth, [0, 1], [0.975, 1]);
-  const opacity = useTransform(smooth, [0, 1], [0.38, 1]);
-
-  if (prefersReduced) {
-    return <div className={className}>{children}</div>;
-  }
+  const y = useTransform(smooth, [0, 1], [32, 0]);
+  const scale = useTransform(smooth, [0, 1], [0.98, 1]);
+  const opacity = useTransform(smooth, [0, 1], [0.5, 1]);
 
   return (
     <motion.div
       ref={ref}
-      style={{ y, scale, opacity }}
+      style={
+        prefersReduced
+          ? { y: 0, scale: 1, opacity: 1 }
+          : { y, scale, opacity }
+      }
       className={cn("will-change-transform", className)}
     >
       {children}
@@ -73,15 +73,15 @@ export function ScrollRevealSection({
 }
 
 /**
- * Tactile scroll-triggered card/header reveal: noticeable upward glide + scale
- * settle while guaranteeing visibility (min opacity 0.25 -> 1) so content can
- * never get stuck blank on hash navigation.
+ * Tactile scroll-triggered card/header reveal: smooth upward glide + scale
+ * settle under standard motion, and guaranteed crisp opacity: 1 under
+ * prefers-reduced-motion (no stale SSR inline styles).
  */
 export function Reveal({
   children,
   className,
   delay = 0,
-  y = 26,
+  y = 24,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -90,16 +90,17 @@ export function Reveal({
 }) {
   const prefersReduced = useReducedMotion();
 
-  if (prefersReduced) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
     <motion.div
-      initial={{ opacity: 0.25, y, scale: 0.975 }}
+      initial={prefersReduced ? false : { opacity: 0.4, y, scale: 0.98 }}
+      animate={prefersReduced ? { opacity: 1, y: 0, scale: 1 } : undefined}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.6, delay, ease: [0.19, 1, 0.22, 1] }}
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{
+        duration: prefersReduced ? 0 : 0.55,
+        delay: prefersReduced ? 0 : delay,
+        ease: [0.19, 1, 0.22, 1],
+      }}
       className={className}
     >
       {children}
