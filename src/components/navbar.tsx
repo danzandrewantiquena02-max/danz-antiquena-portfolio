@@ -41,14 +41,24 @@ export function Navbar({ profile }: { profile: ProfileData }) {
         "experience",
         "contact",
       ];
-      const offset = window.scrollY + 190;
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= offset) {
-          setActiveSection(sections[i]);
-          break;
+
+      // If scrolled to the very bottom of the page, highlight Contact
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (nearBottom) {
+        setActiveSection("contact");
+        return;
+      }
+
+      const threshold = 180;
+      let current = "home";
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= threshold) {
+          current = id;
         }
       }
+      setActiveSection(current);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
