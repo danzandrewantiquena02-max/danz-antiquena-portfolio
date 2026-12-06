@@ -29,9 +29,9 @@ export function ScrollProgressBar() {
 }
 
 /**
- * Continuous scroll-driven section transition: smoothly lifts and settles
- * sections as they enter the viewport. Never reaches opacity 0 so anchor jumps
- * always render cleanly.
+ * Continuous scroll-driven section transition: smoothly lifts and scales
+ * sections into place while keeping full 100% opacity/contrast at all times
+ * (never dims or grays out sections near the bottom of the page).
  */
 export function ScrollRevealSection({
   children,
@@ -44,27 +44,22 @@ export function ScrollRevealSection({
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 0.98", "start 0.58"],
+    offset: ["start 0.98", "start 0.78"],
   });
 
   const smooth = useSpring(scrollYProgress, {
-    stiffness: 140,
+    stiffness: 160,
     damping: 26,
-    mass: 0.5,
+    mass: 0.45,
   });
 
-  const y = useTransform(smooth, [0, 1], [32, 0]);
-  const scale = useTransform(smooth, [0, 1], [0.98, 1]);
-  const opacity = useTransform(smooth, [0, 1], [0.5, 1]);
+  const y = useTransform(smooth, [0, 1], [24, 0]);
+  const scale = useTransform(smooth, [0, 1], [0.985, 1]);
 
   return (
     <motion.div
       ref={ref}
-      style={
-        prefersReduced
-          ? { y: 0, scale: 1, opacity: 1 }
-          : { y, scale, opacity }
-      }
+      style={prefersReduced ? { y: 0, scale: 1 } : { y, scale }}
       className={cn("will-change-transform", className)}
     >
       {children}
@@ -74,14 +69,13 @@ export function ScrollRevealSection({
 
 /**
  * Tactile scroll-triggered card/header reveal: smooth upward glide + scale
- * settle under standard motion, and guaranteed crisp opacity: 1 under
- * prefers-reduced-motion (no stale SSR inline styles).
+ * settle at full 100% opacity so components never look grayed or washed out.
  */
 export function Reveal({
   children,
   className,
   delay = 0,
-  y = 24,
+  y = 18,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -92,12 +86,11 @@ export function Reveal({
 
   return (
     <motion.div
-      initial={prefersReduced ? false : { opacity: 0.4, y, scale: 0.98 }}
-      animate={prefersReduced ? { opacity: 1, y: 0, scale: 1 } : undefined}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      initial={prefersReduced ? false : { y, scale: 0.988 }}
+      whileInView={{ y: 0, scale: 1 }}
       viewport={{ once: true, amount: 0.05 }}
       transition={{
-        duration: prefersReduced ? 0 : 0.55,
+        duration: prefersReduced ? 0 : 0.5,
         delay: prefersReduced ? 0 : delay,
         ease: [0.19, 1, 0.22, 1],
       }}
