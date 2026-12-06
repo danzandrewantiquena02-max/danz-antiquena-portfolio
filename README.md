@@ -1,12 +1,12 @@
 # Danz Andrew Antiqueña — Personal Developer Portfolio
 
-A modern, dark-first full-stack developer portfolio built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Zod**.
+A modern, dark-first full-stack developer portfolio built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, and **Framer Motion**.
 
 **Live Site:** https://danz-antiquena-portfolio.vercel.app
 
 ## Highlights
 
-- **Obsidian Dark-First & Light Mode Design System**: Specular glass surfaces, zero-rerender GPU hairline border spotlights, custom glassmorphic dropdowns, `Space Grotesk` + `Inter` + `JetBrains Mono` typography, and reduced-motion accessibility.
+- **Obsidian Dark-First & Light Mode Design System**: Specular glass surfaces, zero-rerender GPU hairline border spotlights, `Space Grotesk` + `Inter` + `JetBrains Mono` typography, and smooth scroll navigation.
 - **Interactive Engineering Lab (`#engineering-lab`)**:
   - **Bago City GIS Geotagging Radar**: Interactive SVG spatial coordinate viewport with live cursor `LAT / LNG` telemetry and clickable LGU project waypoints.
   - **AetherTone Mini Web Audio DSP**: Browser-native oscillator synth (`Sine`, `Triangle`, `Sawtooth`, `Square`, Binaural Alpha `+10 Hz`) with a live 60fps Oscilloscope & FFT Spectrum Canvas.
@@ -24,12 +24,6 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
-
-## Optional Email Delivery (Resend)
-
-To enable direct email delivery on the Contact Form:
-1. Create a free API key at [resend.com](https://resend.com).
-2. Add `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL` in `.env.local` (or Vercel Project Settings).
 
 ## Production Build & Deployment
 
