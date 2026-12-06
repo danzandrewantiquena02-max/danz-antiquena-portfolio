@@ -70,10 +70,6 @@ export function Navbar({ profile }: { profile: ProfileData }) {
     }
   };
 
-  if (pathname.startsWith("/admin")) {
-    return null;
-  }
-
   return (
     <header className="no-print fixed top-0 left-0 right-0 z-40 px-4 pt-4 sm:px-6">
       <div

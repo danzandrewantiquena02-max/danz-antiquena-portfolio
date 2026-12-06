@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Mail, Lock } from "lucide-react";
+import { Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/brand-icons";
 import { ProfileData } from "@/types/portfolio";
 
@@ -53,13 +52,6 @@ export function Footer({ profile }: { profile: ProfileData }) {
             <Mail className="h-3.5 w-3.5" />
             Email
           </a>
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-          >
-            <Lock className="h-3 w-3" />
-            Admin
-          </Link>
         </div>
       </div>
 

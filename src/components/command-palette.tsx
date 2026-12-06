@@ -55,11 +55,7 @@ export function CommandPalette({
   const [copiedEmail, setCopiedEmail] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const isAdmin = pathname.startsWith("/admin");
-
   useEffect(() => {
-    if (isAdmin) return;
-
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -90,7 +86,7 @@ export function CommandPalette({
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("danz:open-cmd", onCustomOpen);
     };
-  }, [isAdmin, open]);
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -292,8 +288,6 @@ export function CommandPalette({
       filtered[clampedIndex].run();
     }
   };
-
-  if (isAdmin) return null;
 
   const groupedOrder: CommandItem["group"][] = [
     "Quick Actions",

@@ -1,8 +1,6 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { appendContactInquiry } from "@/lib/store";
-import { ContactInquiry } from "@/types/portfolio";
+import { DEFAULT_PORTFOLIO_DATA } from "@/data/default-portfolio";
 
 const contactPayloadSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -14,7 +12,6 @@ const contactPayloadSchema = z.object({
   website: z.string().optional().default(""), // honeypot
 });
 
-// Simple in-memory rate limit per IP (resets on restart)
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
 function checkRateLimit(ip: string): boolean {
@@ -29,46 +26,15 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-async function trySendResendEmail(inquiry: ContactInquiry): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  const to = process.env.CONTACT_TO_EMAIL;
-  if (!apiKey || !from || !to) return false;
-
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: inquiry.email,
-        subject: `[Portfolio Inquiry] ${inquiry.subject}`,
-        text: [
-          `Name: ${inquiry.name}`,
-          `Email: ${inquiry.email}`,
-          `Company: ${inquiry.company || "N/A"}`,
-          `Opportunity: ${inquiry.opportunityType}`,
-          "",
-          inquiry.message,
-        ].join("\n"),
-      }),
-    });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
     if (!checkRateLimit(ip)) {
       return NextResponse.json(
-        { error: "Too many submissions from this address. Please wait a few minutes or email directly." },
+        {
+          error:
+            "Too many submissions from this address. Please wait a few minutes or email directly.",
+        },
         { status: 429 }
       );
     }
@@ -90,39 +56,59 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    const inquiry: ContactInquiry = {
-      id: `inq_${crypto.randomUUID().slice(0, 8)}`,
-      name: parsed.data.name,
-      email: parsed.data.email,
-      company: parsed.data.company || "",
-      opportunityType: parsed.data.opportunityType,
-      subject: parsed.data.subject,
-      message: parsed.data.message,
-      createdAt: new Date().toISOString(),
-      status: "new",
-      emailDelivered: false,
-    };
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.CONTACT_FROM_EMAIL;
+    const to = process.env.CONTACT_TO_EMAIL || DEFAULT_PORTFOLIO_DATA.profile.email;
 
-    const delivered = await trySendResendEmail(inquiry);
-    inquiry.emailDelivered = delivered;
+    if (!apiKey || !from) {
+      return NextResponse.json(
+        {
+          error: `Direct email delivery is not yet configured on this server. Please email ${DEFAULT_PORTFOLIO_DATA.profile.email} directly (or use the Copy Email button).`,
+        },
+        { status: 503 }
+      );
+    }
 
-    await appendContactInquiry(inquiry);
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        reply_to: parsed.data.email,
+        subject: `[Portfolio Inquiry] ${parsed.data.subject}`,
+        text: [
+          `Name: ${parsed.data.name}`,
+          `Email: ${parsed.data.email}`,
+          `Company: ${parsed.data.company || "N/A"}`,
+          `Opportunity: ${parsed.data.opportunityType}`,
+          "",
+          parsed.data.message,
+        ].join("\n"),
+      }),
+    });
+
+    if (!res.ok) {
+      return NextResponse.json(
+        {
+          error: `Email delivery failed. Please reach out directly at ${DEFAULT_PORTFOLIO_DATA.profile.email}.`,
+        },
+        { status: 502 }
+      );
+    }
 
     return NextResponse.json({
       ok: true,
-      emailDelivered: delivered,
-      message: delivered
-        ? "Your message has been delivered via email and saved to the portfolio inbox."
-        : "Your inquiry has been saved to the portfolio admin inbox.",
-      deliveryNote: delivered
-        ? undefined
-        : "Note: External SMTP/Resend email forwarding is not yet configured in environment variables. For urgent matters, you may also email directly.",
+      emailDelivered: true,
+      message: "Your message has been delivered. Thank you for reaching out!",
     });
   } catch {
     return NextResponse.json(
-      { error: "Failed to process your inquiry. Please try again later." },
+      { error: "Failed to process your inquiry. Please try emailing directly." },
       { status: 500 }
     );
   }
 }
-

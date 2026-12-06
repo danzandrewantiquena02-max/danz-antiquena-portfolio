@@ -128,7 +128,7 @@ export function ContactSection({ profile }: { profile: ProfileData }) {
                   Open for conversations
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  Reach out directly via email or send an inquiry through the form. All inquiries are logged securely in my portfolio dashboard.
+                  Reach out directly via email, copy my address in one click, or send an inquiry using the form.
                 </p>
 
                 <div className="mt-6 space-y-3">

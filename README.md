@@ -1,58 +1,40 @@
-# Danz Andrew Antiqueña — Personal Developer Portfolio Platform
+# Danz Andrew Antiqueña — Personal Developer Portfolio
 
-A modern, dark-first full-stack developer portfolio and private content management platform built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, **Zod**, and optional **Supabase** + **Resend** integrations.
+A modern, dark-first full-stack developer portfolio built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Zod**.
 
-## Features
+**Live Site:** https://danz-antiquena-portfolio.vercel.app
 
-- **Editorial Dark-First & Light Mode Design System**: Custom `#080B12` / `#0F1420` / `#151B29` surfaces with `#60A5FA` / `#8B5CF6` / `#2DD4BF` accents, `Space Grotesk` + `Inter` + `JetBrains Mono` typography, architectural grid textures, and reduced-motion accessibility.
-- **Verified Personal & Project Content**: Pre-populated with Danz Andrew Antiqueña's real Computer Engineering background, LGU production systems, and published GitHub repositories (`antigravity-agent-quota-tracker`, `pixel-quality-enhancer`, `aethertone-studio`, `timeflow-alarm-system`), clearly distinguishing deployed, open-source, and planned projects.
-- **Dedicated Project Case Studies (`/projects/[slug]`)**: Problem statement, solution architecture, responsibilities, core features, development timeline, challenges & resolutions, screenshot lightbox gallery, and related projects.
-- **Interactive & Print-Ready Résumé (`/resume`)**: Recruiter-friendly web CV, print layout, and direct download of the designed PDF résumé (`/resume/Danz-Andrew-Antiquena-Resume.pdf`).
-- **Private Administration Dashboard (`/admin`)**: Protected by server-side HMAC-SHA256 HttpOnly cookie authentication (public registration disabled). Manage profile, portrait & résumé PDF uploads, projects, case studies, screenshots, experience, education, SEO metadata, and contact inquiries without editing code.
-- **Validated Contact Form (`/api/contact`)**: React Hook Form + Zod validation, honeypot spam protection, rate limiting, Admin Inbox persistence, and optional real email delivery via Resend.
-- **SEO Ready**: Dynamic metadata, `sitemap.xml`, `robots.txt`, and `Person` JSON-LD structured data.
+## Highlights
+
+- **Obsidian Dark-First & Light Mode Design System**: Specular glass surfaces, zero-rerender GPU hairline border spotlights, custom glassmorphic dropdowns, `Space Grotesk` + `Inter` + `JetBrains Mono` typography, and reduced-motion accessibility.
+- **Interactive Engineering Lab (`#engineering-lab`)**:
+  - **Bago City GIS Geotagging Radar**: Interactive SVG spatial coordinate viewport with live cursor `LAT / LNG` telemetry and clickable LGU project waypoints.
+  - **AetherTone Mini Web Audio DSP**: Browser-native oscillator synth (`Sine`, `Triangle`, `Sawtooth`, `Square`, Binaural Alpha `+10 Hz`) with a live 60fps Oscilloscope & FFT Spectrum Canvas.
+- **`Ctrl+K` / `⌘K` Recruiter Command Palette**: Instant keyboard navigation across projects, verified skills, one-click email copy, PDF résumé download, and theme toggle.
+- **Interactive Skill-to-Project Proof Matrix**: Click any skill to inspect the exact LGU systems and open-source GitHub repositories where it was used—no fake percentage bars.
+- **Dedicated Project Case Studies (`/projects/[slug]`)**: Problem statement, solution architecture, responsibilities, core features, development process, challenges, and verified outcomes.
+- **Interactive & Print-Ready Résumé (`/resume`)**: Web CV, print layout, and direct PDF download.
+- **Centralized Content Config**: Edit all personal info, projects, skills, and experience cleanly in `src/data/default-portfolio.ts`.
 
 ## Local Development
 
-1. Copy `.env.example` to `.env.local` and configure your credentials:
-   ```bash
-   cp .env.example .env.local
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
-4. Open [http://localhost:3000](http://localhost:3000) for the public portfolio, and [http://localhost:3000/admin](http://localhost:3000/admin) for the private Admin Dashboard.
+```bash
+npm install
+npm run dev
+```
 
-> **Local Dev Default Admin Login** *(when `ADMIN_EMAIL` / `ADMIN_PASSWORD` are not set in `.env.local`)*:
-> - Email: `danzandrewantiquena@gmail.com`
-> - Password: `DanzAdmin2026!`
->
-> **Always override these in `.env.local` before deploying to production.**
+Open [http://localhost:3000](http://localhost:3000).
 
-## Optional Cloud Integrations
+## Optional Email Delivery (Resend)
 
-### 1. Supabase Database Persistence
-Out of the box, edits persist to `data/portfolio-store.json` and uploads save to `public/uploads/`. To enable Supabase PostgreSQL persistence:
-1. Run `supabase/migrations/001_initial_schema.sql` in your Supabase SQL Editor.
-2. Add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY` to `.env.local`.
+To enable direct email delivery on the Contact Form:
+1. Create a free API key at [resend.com](https://resend.com).
+2. Add `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL` in `.env.local` (or Vercel Project Settings).
 
-### 2. Real Contact Email Delivery (Resend)
-To forward contact form inquiries directly to your email inbox:
-1. Create an API key at [resend.com](https://resend.com).
-2. Add `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL` to `.env.local`.
-When omitted, inquiries are stored in the `/admin` Inquiries Inbox and the UI clearly communicates this rather than simulating email delivery.
-
-## Production Build & Deployment (Vercel)
+## Production Build & Deployment
 
 ```bash
 npm run lint
 npm run build
-npm start
+npx vercel deploy --prod --yes
 ```
-
-Deploy directly to **Vercel** by connecting your GitHub repository and adding the environment variables from `.env.example` in Vercel Project Settings.
